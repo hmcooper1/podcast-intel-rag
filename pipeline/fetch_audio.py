@@ -85,12 +85,29 @@ def download_episode(entry: feedparser.FeedParserDict, podcast_id: str, output_d
         return filepath
 
     print(f"    Downloading: {filename}")
-    response = requests.get(audio_url, stream=True) # stream=True to download in chunks
+    tmp_path = filepath + ".part"
+    try:
+        # stream=True to download in chunks
+        response = requests.get(audio_url, stream=True, headers={"User-Agent": "Mozilla/5.0"}, timeout=60)
+        response.raise_for_status()
 
-    # save to file in chunks to avoid loading entire file into memory
-    with open(filepath, "wb") as f:
-        for chunk in response.iter_content(chunk_size=8192):
-            f.write(chunk)
+        # some hosts return an HTML error/redirect page with a 200 - don't save that as an mp3
+        content_type = response.headers.get("Content-Type", "").lower()
+        if "text/" in content_type or "html" in content_type or "json" in content_type:
+            print(f"    Skipping (not audio, got Content-Type '{content_type}'): {audio_url}")
+            return None
+
+        # save to a temp file in chunks to avoid loading entire file into memory,
+        # then rename so a partial/failed download never looks like a finished mp3
+        with open(tmp_path, "wb") as f:
+            for chunk in response.iter_content(chunk_size=8192):
+                f.write(chunk)
+        os.replace(tmp_path, filepath)
+    except requests.exceptions.RequestException as e:
+        print(f"    Download failed: {e}")
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        return None
 
     print(f"    Saved: {filepath}")
 

@@ -25,6 +25,7 @@ def main():
 
     mp3_files = [f for f in os.listdir(EPISODES_DIR) if f.endswith(".mp3")]
     print(f"\nFound {len(mp3_files)} mp3 files in '{EPISODES_DIR}/'")
+    failed = []
 
     for filename in mp3_files:
         mp3_path = os.path.join(EPISODES_DIR, filename)
@@ -36,7 +37,14 @@ def main():
             continue
 
         print(f"\nEpisode: {filename}")
-        transcript = transcribe_episode(model, mp3_path)
+        try:
+            transcript = transcribe_episode(model, mp3_path)
+        except RuntimeError as e:
+            # usually a corrupt/non-audio download - log it, drop the bad file, keep going
+            print(f"  Failed to transcribe, skipping: {str(e).splitlines()[0]}")
+            failed.append(filename)
+            os.remove(mp3_path)
+            continue
 
         with open(transcript_path, "w") as f:
             f.write(transcript)
@@ -45,6 +53,10 @@ def main():
         os.remove(mp3_path)
         print(f"Deleted mp3: {mp3_path}")
 
+    if failed:
+        print(f"\n{len(failed)} episode(s) failed to transcribe:")
+        for name in failed:
+            print(f"  - {name}")
     print("\nDone!")
 
 if __name__ == "__main__":
