@@ -22,7 +22,7 @@ TOP_N_EPISODES = 2
 CHUNKS_PER_QUERY = 10   # chunks to retrieve per search query
 TOP_EPISODES_TO_LLM = 6 # top scoring episodes to send to LLM
 EMBEDDING_MODEL = "text-embedding-3-small"
-LLM_MODEL = "gpt-5"
+LLM_MODEL = "gpt-6.1-terra"  # gpt-5 was shut down 2026-12-11
 # ------------------------------------------------------------
 
 # ------------------------------------------------------------
