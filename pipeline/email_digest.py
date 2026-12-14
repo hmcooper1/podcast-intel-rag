@@ -282,6 +282,10 @@ Format each recommendation exactly like this example — no extra labels, no dev
 Why this is for you: ...
 What you'll take away: ...
 
+Write 2-3 sentences for "Why this is for you" and 3-4 sentences for "What you'll take away".
+Name the specific tools, examples, numbers, and arguments that appear in the excerpts, and do not
+invent any. Keep each field on a single line with no bullet points or line breaks.
+
 Use the actual podcast name from the "Podcast:" field in each episode's data above.
  
 Episodes:
